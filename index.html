@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เกมแยกขยะ 3 สี</title>
+<meta name="claude:search" content="เกมแยกขยะ 3 สี เป็นแบบทดสอบ 13 ข้อ ผู้เล่นกรอกชื่อ-นามสกุลและหน่วยงานก่อนเล่น แล้วเลือกถังเขียว เหลือง หรือแดง เมื่อจบจะแสดงคะแนนและผลผ่านหรือไม่ผ่าน ธีมสีเขียว">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f2f4f3;--card:#fff;--text:#16211b;--muted:#5b6a62;--brand:#0f6b46;--line:#dde4e0;--ok:#157f43;--bad:#b91c1c;--g:#157f43;--y:#c98a06;--r:#b91c1c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121816;--card:#1c2521;--text:#eaf1ed;--muted:#9fb0a7;--brand:#4cc38a;--line:#2f3b35}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121816;--card:#1c2521;--text:#eaf1ed;--muted:#9fb0a7;--brand:#4cc38a;--line:#2f3b35}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Thai",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+h1{font-size:1.4rem;margin:0 0 6px;color:var(--brand)}
+p{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;font:inherit;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;color:#fff;padding:14px 20px}
+.primary{background:var(--brand);width:100%;margin-top:20px}
+:root:not([data-theme="light"]) .primary{color:#0b1a12}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.top span:last-child{color:var(--brand);font-size:.95rem}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:24px}
+.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.q{font-size:1.5rem;font-weight:700;text-align:center;padding:34px 16px;margin:0 auto 28px;max-width:520px}
+.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.opts button{flex:1 1 170px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.g{background:var(--g)}.y{background:var(--y)}.r{background:var(--r)}
+.opts button:disabled{cursor:default;opacity:.45}
+.opts button.pick{opacity:1;outline:4px solid var(--text)}
+.fb{margin-top:20px;padding:14px;border-radius:12px;font-weight:600;display:none}
+.fb.ok{display:block;background:rgba(21,127,67,.15);color:var(--ok)}
+.fb.no{display:block;background:rgba(185,28,28,.14);color:var(--bad)}
+.fb small{display:block;font-weight:400;color:var(--text);margin-top:4px}
+.res{text-align:center}
+.badge{display:inline-block;font-size:1.6rem;font-weight:700;padding:10px 28px;border-radius:999px;color:#fff;margin:12px 0}
+.badge.pass{background:var(--ok)}.badge.fail{background:var(--bad)}
+.score{font-size:3rem;font-weight:700;margin:4px 0}
+.info{text-align:left;border-top:1px solid var(--line);margin-top:18px;padding-top:12px;color:var(--muted)}
+.info b{color:var(--text)}
+.hide{display:none}
+.err{color:var(--bad);font-size:.9rem;margin-top:8px;min-height:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="s1" class="card">
+  <h1>เกมแยกขยะ 3 สี</h1>
+  <p>กรอกข้อมูลก่อนเริ่มเล่น ตอบถูกอย่างน้อย <span id="need"></span> จาก 13 ข้อ ถือว่าผ่าน</p>
+  <label for="fn">ชื่อ</label>
+  <input id="fn" autocomplete="given-name" placeholder="เช่น สมชาย">
+  <label for="ln">นามสกุล</label>
+  <input id="ln" autocomplete="family-name" placeholder="เช่น ใจดี">
+  <label for="dp">หน่วยงาน</label>
+  <input id="dp" placeholder="เช่น ฝ่ายประกันคุณภาพ">
+  <div class="err" id="err"></div>
+  <button class="primary" id="start">เริ่มเล่น</button>
+</div>
+
+<div id="s2" class="hide">
+  <div class="top"><span>แยกถังขยะ 3 สี</span><span id="stat"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card q" id="q"></div>
+  <div class="opts" id="opts">
+    <button class="g" data-k="g">เขียว: ขยะทั่วไป</button>
+    <button class="y" data-k="y">เหลือง: รีไซเคิล</button>
+    <button class="r" data-k="r">แดง: ขยะอันตราย</button>
+  </div>
+  <div class="fb" id="fb"></div>
+  <button class="primary hide" id="next">ข้อต่อไป</button>
+</div>
+
+<div id="s3" class="card res hide">
+  <h1>สรุปผลการเล่น</h1>
+  <div class="score" id="sc"></div>
+  <div class="badge" id="bd"></div>
+  <div id="msg"></div>
+  <div class="info" id="info"></div>
+  <button class="primary" id="again">เล่นอีกครั้ง</button>
+</div>
+
+</div>
+<script>
+var PASS_PERCENT=70;
+var NAMES={g:"เขียว: ขยะทั่วไป",y:"เหลือง: รีไซเคิล",r:"แดง: ขยะอันตราย"};
+var ALL=[
+["ภาชนะสารเคมีเปล่า","r","ภาชนะที่เคยบรรจุสารเคมีมีสารตกค้าง จัดเป็นขยะอันตราย"],
+["ถ่านไฟฉาย","r","มีโลหะหนัก ต้องแยกทิ้งเป็นขยะอันตราย"],
+["หลอดไฟฟลูออเรสเซนต์","r","มีสารปรอท จัดเป็นขยะอันตราย"],
+["ขวดพลาสติกใสที่ล้างสะอาด","y","ขยะรีไซเคิล ควรล้างและแยกฝา"],
+["กล่องกระดาษลัง","y","กระดาษที่แห้งสะอาดนำไปรีไซเคิลได้"],
+["เศษอาหาร","g","ขยะเปียก/ขยะทั่วไป (ทำปุ๋ยหมักได้)"],
+["กระป๋องอะลูมิเนียม","y","โลหะรีไซเคิลได้ดี"],
+["กระป๋องสเปรย์ที่ใช้หมดแล้ว","r","มีแรงดันและสารเคมีตกค้าง จัดเป็นขยะอันตราย"],
+["ซองขนมและถุงพลาสติกเปื้อนอาหาร","g","ปนเปื้อน รีไซเคิลยาก จัดเป็นขยะทั่วไป"],
+["ขวดแก้วเปล่า","y","แก้วรีไซเคิลได้ (ระวังเศษแตก)"],
+["ผ้าเปื้อนน้ำมันหรือสารเคมี","r","ปนเปื้อนสารอันตราย ต้องทิ้งเป็นขยะอันตราย"],
+["เปลือกผลไม้และใบไม้","g","ขยะย่อยสลายได้ จัดเป็นขยะทั่วไป"],
+["แบตเตอรี่โทรศัพท์มือถือ","r","แบตเตอรี่ลิเธียมเป็นขยะอันตราย"]
+];
+var N=ALL.length,NEED=Math.ceil(N*PASS_PERCENT/100);
+document.getElementById("need").textContent=NEED;
+var $=function(i){return document.getElementById(i)};
+var Q=[],i=0,score=0,player={};
+function show(id){["s1","s2","s3"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+function shuffle(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+$("start").onclick=function(){
+  var f=$("fn").value.trim(),l=$("ln").value.trim(),d=$("dp").value.trim();
+  if(!f||!l||!d){$("err").textContent="กรุณากรอกชื่อ นามสกุล และหน่วยงานให้ครบ";return}
+  $("err").textContent="";
+  player={f:f,l:l,d:d};Q=shuffle(ALL);i=0;score=0;show("s2");render();
+};
+function render(){
+  $("stat").textContent=(i+1)+"/"+N+" · คะแนน "+score;
+  $("bar").style.width=(i/N*100)+"%";
+  $("q").textContent=Q[i][0];
+  $("fb").className="fb";$("fb").innerHTML="";
+  $("next").classList.add("hide");
+  Array.prototype.forEach.call($("opts").children,function(b){b.disabled=false;b.classList.remove("pick")});
+}
+$("opts").onclick=function(e){
+  var b=e.target.closest("button");if(!b||b.disabled)return;
+  var q=Q[i],ok=b.dataset.k===q[1];
+  if(ok)score++;
+  Array.prototype.forEach.call($("opts").children,function(x){x.disabled=true});
+  b.classList.add("pick");
+  var fb=$("fb");fb.className="fb "+(ok?"ok":"no");
+  fb.innerHTML=(ok?"ถูกต้อง!":"ยังไม่ถูก คำตอบคือ "+NAMES[q[1]])+"<small>"+q[2]+"</small>";
+  $("stat").textContent=(i+1)+"/"+N+" · คะแนน "+score;
+  $("next").textContent=i===N-1?"ดูผลลัพธ์":"ข้อต่อไป";
+  $("next").classList.remove("hide");
+};
+$("next").onclick=function(){i++;if(i>=N)finish();else render()};
+function finish(){
+  var pass=score>=NEED,pct=Math.round(score/N*100);
+  $("sc").textContent=score+" / "+N;
+  var bd=$("bd");bd.textContent=pass?"ผ่าน":"ไม่ผ่าน";bd.className="badge "+(pass?"pass":"fail");
+  $("msg").textContent=pass?"ยินดีด้วย คุณแยกขยะได้ถูกต้องตามเกณฑ์":"ต้องได้อย่างน้อย "+NEED+" ข้อ ลองเล่นใหม่อีกครั้งนะ";
+  var now=new Date().toLocaleString("th-TH",{dateStyle:"long",timeStyle:"short"});
+  var esc=function(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};
+  $("info").innerHTML="<div><b>ผู้เล่น:</b> "+esc(player.f)+" "+esc(player.l)+"</div><div><b>หน่วยงาน:</b> "+esc(player.d)+"</div><div><b>คะแนน:</b> "+pct+"% (เกณฑ์ผ่าน "+PASS_PERCENT+"%)</div><div><b>เวลา:</b> "+now+"</div>";
+  $("bar").style.width="100%";show("s3");
+}
+$("again").onclick=function(){show("s1")};
+</script>
+</body>
+</html>
